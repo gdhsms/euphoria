@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Happy New Year</title>
+
+<style>
+html,body{
+    margin:0;
+    padding:0;
+    overflow:hidden;
+    background:black;
+    font-family:Arial, Helvetica, sans-serif;
+}
+
+#bgImage{
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    opacity:0;
+    transition:opacity 1s ease;
+    z-index:0;
+}
+.showBg{opacity:1;}
+
+canvas{
+    position:fixed;
+    top:0;
+    left:0;
+    z-index:1;
+}
+
+#text{
+    position:absolute;
+    top:40%;
+    left:50%;
+    transform:translate(-50%,-50%) scale(0.9);
+    width:80%;
+    text-align:center;
+    color:white;
+    font-size:56px;
+    font-weight:bold;
+    opacity:0;
+    text-shadow:0 0 20px #fff,0 0 60px #00f0ff;
+    transition:all 0.8s ease;
+    z-index:2;
+}
+
+.show{
+    opacity:1 !important;
+    transform:translate(-50%,-50%) scale(1) !important;
+}
+
+#buttons{
+    position:absolute;
+    top:65%;
+    left:50%;
+    transform:translate(-50%,0);
+    z-index:3;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+}
+
+/* 🔽 NÚT ĐÃ THU NHỎ */
+button{
+    padding:14px 32px;
+    font-size:20px;
+    border:none;
+    border-radius:12px;
+    cursor:pointer;
+    margin:8px;
+    background:white;
+    color:black;
+    box-shadow:0 0 18px rgba(255,255,255,0.7);
+    transition:0.3s;
+}
+
+button:hover{
+    transform:scale(1.08);
+    background:#f2f2f2;
+    box-shadow:0 0 35px rgba(255,255,255,1);
+}
+</style>
+</head>
+
+<body>
+
+<img src="background.jpg" id="bgImage">
+
+<canvas id="canvas"></canvas>
+<div id="text"></div>
+
+<div id="buttons">
+<button id="mainBtn">Bắt đầu</button>
+</div>
+
+<audio id="bgm" src="music.mp3" loop></audio>
+
+<script>
+const canvas=document.getElementById("canvas");
+const ctx=canvas.getContext("2d");
+const bgm=document.getElementById("bgm");
+const bgImage=document.getElementById("bgImage");
+
+function resize(){
+    canvas.width=window.innerWidth;
+    canvas.height=window.innerHeight;
+}
+resize();
+window.onresize=resize;
+
+const textDiv=document.getElementById("text");
+const mainBtn=document.getElementById("mainBtn");
+
+const MESSAGES=[
+"Năm mới vui vẻ và hạnh phúc bên gia đình và những người thân yêu nhé 😘",
+"Luôn yêu bản thân mình hơn nha ❤",
+"Năm mới mạnh mẽ hơn, vượt qua mọi thử thách 🤞",
+"Mọi điều tốt đẹp trong cuộc sống sẽ đến với bạn 💕",
+"Sẽ có người đến bên và yêu bạn thật lòng 😍",
+"Công việc và cuộc sống thuận lợi, theo ý muốn nha 💙",
+"Mọi điều bạn mong muốn sẽ thành sự thật trong năm nay ❤",
+"Dù cuộc sống có xảy ra điều gì cũng hãy nhớ rằng bạn rất tuyệt vời 🤗",
+"Hãy tham gia phòng stream để gặp những điều may mắn trong năm nay nhé 🎶",
+"Năm nay lương của bạn sẽ tăng x2 năm vừa qua nha 💗",
+"Hãy treo list stream ZING MP3 và Nhaccuatui nha, nhiều điều thú vị lắm đó 🎶",
+"Bạn và gia đình sẽ luôn khỏe mạnh và gặp nhiều may mắn 💗",
+"Chặng đường bế Linh của bạn sẽ luôn vui vẻ nhé 🖤",
+"Bạn sẽ được gặp Linh rất nhiều lần trong năm nay 💝"
+];
+
+let fireworks=[];
+let stars=[];
+let extraBtn=null;
+let started=false;
+
+/* SAO */
+for(let i=0;i<180;i++){
+    stars.push({
+        x:Math.random()*window.innerWidth,
+        y:Math.random()*window.innerHeight,
+        r:Math.random()*1.5,
+        a:Math.random()
+    });
+}
+
+/* FIREWORK */
+class Firework{
+    constructor(){
+        this.x=Math.random()*canvas.width;
+        this.y=Math.random()*canvas.height/2;
+        this.particles=[];
+        this.sparkles=[];
+        this.isHeart=Math.random()<0.70;
+        this.create();
+    }
+
+    create(){
+        const baseColor=`hsl(${Math.random()*360},100%,60%)`;
+
+        if(this.isHeart){
+            for(let t=0;t<Math.PI*2;t+=0.15){
+                const x=16*Math.pow(Math.sin(t),3);
+                const y=-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t));
+
+                this.particles.push({
+                    x:this.x,
+                    y:this.y,
+                    dx:x*0.25,
+                    dy:y*0.25,
+                    life:120,
+                    color:"pink",
+                    size:2.5
+                });
+            }
+        }else{
+            for(let i=0;i<130;i++){
+                const angle=Math.random()*Math.PI*2;
+                const speed=Math.random()*6+2;
+                this.particles.push({
+                    x:this.x,
+                    y:this.y,
+                    dx:Math.cos(angle)*speed,
+                    dy:Math.sin(angle)*speed,
+                    life:90,
+                    color:baseColor,
+                    size:Math.random()*2+1
+                });
+            }
+        }
+
+        for(let i=0;i<50;i++){
+            const angle=Math.random()*Math.PI*2;
+            const speed=Math.random()*4+1;
+            this.sparkles.push({
+                x:this.x,
+                y:this.y,
+                dx:Math.cos(angle)*speed,
+                dy:Math.sin(angle)*speed,
+                life:120,
+                size:Math.random()*2+1
+            });
+        }
+    }
+
+    update(){
+        this.particles.forEach(p=>{
+            p.x+=p.dx;
+            p.y+=p.dy;
+            p.dy+=0.02;
+            p.dx*=0.99;
+            p.dy*=0.99;
+            p.life--;
+        });
+
+        this.sparkles.forEach(p=>{
+            p.x+=p.dx;
+            p.y+=p.dy;
+            p.dy+=0.02;
+            p.life--;
+        });
+
+        this.particles=this.particles.filter(p=>p.life>0);
+        this.sparkles=this.sparkles.filter(p=>p.life>0);
+    }
+
+    draw(){
+        this.particles.forEach(p=>{
+            ctx.globalAlpha=p.life/120;
+            ctx.fillStyle=p.color;
+            ctx.shadowBlur=30;
+            ctx.shadowColor=p.color;
+            ctx.fillRect(p.x,p.y,p.size,p.size);
+        });
+
+        this.sparkles.forEach(p=>{
+            ctx.globalAlpha=p.life/140;
+            ctx.fillStyle="white";
+            ctx.shadowBlur=40;
+            ctx.shadowColor="white";
+            ctx.fillRect(p.x,p.y,p.size,p.size);
+        });
+
+        ctx.globalAlpha=1;
+    }
+}
+
+function animate(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    if(!started){
+        stars.forEach(s=>{
+            ctx.fillStyle="white";
+            ctx.globalAlpha=s.a;
+            ctx.fillRect(s.x,s.y,s.r,s.r);
+        });
+        ctx.globalAlpha=1;
+    }
+
+    fireworks.forEach(f=>{
+        f.update();
+        f.draw();
+    });
+
+    fireworks=fireworks.filter(f=>f.particles.length>0 || f.sparkles.length>0);
+    requestAnimationFrame(animate);
+}
+animate();
+
+function spawn(){
+    fireworks.push(new Firework());
+    setTimeout(spawn,450);
+}
+
+function showText(t){
+    textDiv.classList.remove("show");
+    setTimeout(()=>{
+        textDiv.innerHTML=t;
+        textDiv.classList.add("show");
+    },200);
+}
+
+mainBtn.onclick=start;
+
+function start(){
+    started=true;
+    bgImage.classList.add("showBg");
+    bgm.play();
+    spawn();
+
+    showText("🎉🎉CHÚC MỪNG NĂM MỚI EUPHORIA🎉🎉");
+    mainBtn.innerText="Tiếp tục";
+    mainBtn.onclick=step2;
+}
+
+function step2(){
+    showText("Cảm ơn bạn vì đã xuất hiện, ở bên và đồng hành cùng Soul trong chặng đường support LYHAN vừa qua 🖤");
+    mainBtn.innerText="Thông điệp năm mới";
+    mainBtn.onclick=msg;
+}
+
+function msg(){
+    const m=MESSAGES[Math.floor(Math.random()*MESSAGES.length)];
+    showText(m);
+    mainBtn.innerText="Nhận thêm thông điệp";
+
+    if(!extraBtn){
+        extraBtn=document.createElement("button");
+        extraBtn.innerText="Lời nhắn cuối cùng";
+        extraBtn.onclick=final;
+        document.getElementById("buttons").appendChild(extraBtn);
+    }
+}
+
+function final(){
+    showText("Mong chúng ta sẽ đồng hành cùng nhau và cùng LYHAN thêm 1000 năm nữa nhé 💖");
+    mainBtn.remove();
+    if(extraBtn) extraBtn.remove();
+}
+</script>
+
+</body>
+</html>
